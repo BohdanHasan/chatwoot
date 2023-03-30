@@ -1,13 +1,10 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { useTheme } from '@react-navigation/native';
 import PropTypes from 'prop-types';
 import { Text } from 'components';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { View, StyleSheet } from 'react-native';
-
-import { actions as conversationLabelActions } from 'reducer/conversationLabelSlice';
-
-import { actions as labelActions, labelsSelector } from 'reducer/labelSlice';
+import { labelsSelector } from 'reducer/labelSlice';
 
 const createStyles = theme => {
   const { spacing, colors } = theme;
@@ -42,18 +39,12 @@ const CardLabel = ({ conversationDetails, conversationId }) => {
   const { colors } = theme;
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const dispatch = useDispatch();
-  useEffect(() => {
-    dispatch(labelActions.index());
-    dispatch(conversationLabelActions.index({ conversationId }));
-  }, [conversationId, dispatch]);
-
   const labels = useSelector(labelsSelector.selectAll);
-  const savedLabels = conversationDetails.labels || [];
+  const conversationLabels = conversationDetails.labels || [];
 
-  const getLabelColor = clr => {
+  const getLabelStyle = color => {
     return {
-      backgroundColor: clr,
+      backgroundColor: color,
       width: 8,
       height: 8,
       borderRadius: 3,
@@ -62,9 +53,9 @@ const CardLabel = ({ conversationDetails, conversationId }) => {
   };
 
   const activeLabels =
-    labels && savedLabels
+    labels && conversationLabels
       ? labels.filter(({ title }) => {
-          return savedLabels.includes(title);
+          return conversationLabels.includes(title);
         })
       : [];
 
@@ -72,7 +63,7 @@ const CardLabel = ({ conversationDetails, conversationId }) => {
     <View style={styles.cardLabelWrap}>
       {activeLabels.map(({ id, title, color }) => (
         <View style={styles.labelView} key={id}>
-          <View style={[getLabelColor(color)]} />
+          <View style={[getLabelStyle(color)]} />
           <Text xs medium color={colors.text}>
             {title}
           </Text>
